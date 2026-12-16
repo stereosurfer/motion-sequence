@@ -357,6 +357,29 @@ async function recordDemoVideos(browser, url, outDir) {
         }
         await page.waitForTimeout(1500);
       }
+    },
+    {
+      name: '05-standards-and-4lang-ui',
+      preset: 'standards-bridge',
+      run: async page => {
+        await page.waitForTimeout(1800);
+        await page.selectOption('#langSelect', 'en');
+        await page.waitForTimeout(1500);
+        await page.selectOption('#langSelect', 'ja');
+        await page.waitForTimeout(1500);
+        await page.selectOption('#langSelect', 'ko');
+        await page.waitForTimeout(1500);
+        await page.selectOption('#langSelect', 'zh-TW');
+        await page.waitForTimeout(700);
+        await page.click('[data-tab="io"]');
+        await page.waitForTimeout(900);
+        await page.click('#panelIO button:has-text("注入 TUIO 2.0 指標+Token")');
+        await page.waitForTimeout(800);
+        await page.click('#panelIO button:has-text("注入 32-bit UMP CC21")');
+        await page.waitForTimeout(800);
+        await page.click('#panelIO button:has-text("重新整理樹狀")');
+        await page.waitForTimeout(1200);
+      }
     }
   ];
 

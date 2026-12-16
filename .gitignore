@@ -6,4 +6,5 @@ __pycache__/
 node_modules/
 web/camera-models/
 *.mp4
+!docs/media/*.mp4
 *.webm

@@ -1,8 +1,25 @@
 # Motion Sequence 2.0
 
+**Beginner Guides / 新手指南 / はじめてガイド / 입문 가이드**:
+[繁體中文](docs/getting-started/zh-TW.md) | [English](docs/getting-started/en.md) | [日本語](docs/getting-started/ja.md) | [한국어](docs/getting-started/ko.md)
+
 Open-source **dual-layer interactive gesture & physics control platform** for performing artists, media installation designers, and electronic musicians — bridging camera/sensor tracking, programmable screen zones, bimanual combinator logic, and interactive 2D stage physics with **MIDI 1.0 / MIDI 2.0 UMP**, **OSC 1.0**, **OSCQuery**, and **TUIO 2.0 / 1.1**.
 
-> **繁體中文摘要**：為表演藝術家設計的開源雙層體感與物理互動控制平台。Layer 1 提供手勢直出控制（Path A）與多形狀螢幕區域／雙手組合鍵／平行序列狀態機（Path B）；Layer 2 提供固定子步長螢幕物理物件（彈力球、繞指公轉彈弓、雙手掌心乒乓、弦與箭），並完整整合 **OSCQuery (`:19200`)**、**TUIO 2.0/1.1**、**MIDI 2.0 UMP (32-bit CC/PB)** 及 **繁中 / EN / 日本語 / 한국어** 四語切換介面。
+> **繁體中文摘要**：為表演藝術家設計的開源雙層體感與物理互動控制平台。Layer 1 提供手勢直出控制（Path A）與多形狀螢幕區域／雙手組合鍵／平行序列狀態機（Path B）；Layer 2 提供固定子步長螢幕物理物件（彈力球、繞指公轉彈弓、雙手掌心乒乓、弦與箭），並完整整合 **OSCQuery (`:19200`)**、**TUIO 2.0/1.1**、**MIDI 2.0 UMP (32-bit CC/PB)**、**AU MIDI FX (`aumi`) / CLAP 1.2** 及 **繁中 / EN / 日本語 / 한국어** 四語切換介面。
+
+---
+
+## Demo Videos & 4-Language UI
+
+| Demo Video | Preset | Description |
+|---|---|---|
+| [01-bimanual-gate-combo.mp4](docs/media/01-bimanual-gate-combo.mp4) | Gate Combo | Left pinch arms Zone A gate; Right strip sweeps CC 74 & triggers Zone B chord; release cuts to zero. |
+| [02-orbit-slingshot.mp4](docs/media/02-orbit-slingshot.mp4) | Orbit Sling | Pinch accelerates elastic ball in fingertip orbit; release launches along exact tangent. |
+| [03-palm-pingpong.mp4](docs/media/03-palm-pingpong.mp4) | Palm Pong | Dual rotating palm OBB paddles play Ping-Pong with X/Y/Speed audio & MIDI feedback. |
+| [04-bow-arrow-and-multi-io.mp4](docs/media/04-bow-arrow-and-multi-io.mp4) | Bow & Arrow + Hybrid I/O | Draw bowstring & fire arrows into polygon zone, plus CC 64 pedal + live moving OSC `/xy1` zone. |
+| [05-standards-and-4lang-ui.mp4](docs/media/05-standards-and-4lang-ui.mp4) | Standards + 4-Lang UI | Live switch across **繁中 / EN / 日本語 / 한국어**, TUIO 2.0 & 32-bit MIDI 2.0 UMP injection, OSCQuery tree. |
+
+4-Language Studio UI screenshots: [繁體中文](docs/media/ui-zh-TW.png) · [English](docs/media/ui-en.png) · [日本語](docs/media/ui-ja.png) · [한국어](docs/media/ui-ko.png)
 
 ![Motion Sequence 2.0 Architecture Overview](model/views/system_overview.png)
 
@@ -79,6 +96,8 @@ python3 -B examples/send_tuio_demo.py --duration 6 --rate 30
 
 ## Documentation & Architecture Diagrams
 
+- **Beginner Guides (4 Languages)**: [繁體中文](docs/getting-started/zh-TW.md) · [English](docs/getting-started/en.md) · [日本語](docs/getting-started/ja.md) · [한국어](docs/getting-started/ko.md)
+- **REAPER Starter Project**: [reaper-motion-starter.rpp](examples/reaper-motion-starter.rpp) (pre-wired `CLAP: Motion Sequence MIDI FX` → `VSTi: ReaSynth`)
 - [SPEC-v2.0.md](docs/SPEC-v2.0.md) — Complete platform specification, signal dictionary, AST grammar, physics model, and native I/O protocol.
 - [GUIDE-v2.0.md](docs/GUIDE-v2.0.md) — Step-by-step performer guide & DAW wiring manual.
 - [engine/CONTRACTS.md](engine/CONTRACTS.md) — Module interfaces and UMD contracts.
