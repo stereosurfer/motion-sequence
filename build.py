@@ -1,4 +1,4 @@
-"""Standalone Motion Sequence 2.0 builder for web assets, macOS app bundle, and Motion Key AU."""
+"""Standalone Motion Sequence 2.0 builder for web assets, macOS app bundle, AU & CLAP plugins."""
 import pathlib
 import plistlib
 import shutil
@@ -6,16 +6,16 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else (HERE / '.build' / 'dist')
-OUT.mkdir(parents=True, exist_ok=True)
 
 
 def run(*cmd):
     subprocess.run(cmd, check=True, cwd=HERE)
 
 
-def bundle(name, identifier, info, source, frameworks, plugin=False, short_version='2.0.0'):
-    path = OUT / (name + ('.component' if plugin else '.app'))
+def bundle(out_dir, name, identifier, info, source, frameworks, ext=None, extra_flags=(), short_version='2.0.0'):
+    plugin = ext is not None
+    suffix = ext if plugin else '.app'
+    path = out_dir / (name + suffix)
     base = path / 'Contents'
     (base / 'MacOS').mkdir(parents=True, exist_ok=True)
     meta = dict(
@@ -38,6 +38,7 @@ def bundle(name, identifier, info, source, frameworks, plugin=False, short_versi
     ]
     if plugin:
         flags += ['-bundle']
+    flags += list(extra_flags)
     for fw in frameworks.split():
         flags += ['-framework', fw]
     run('clang++', *flags, source, '-o', base / 'MacOS' / name)
@@ -46,13 +47,13 @@ def bundle(name, identifier, info, source, frameworks, plugin=False, short_versi
     return path
 
 
-def build_web(name='Motion Sequence'):
+def build_web(out_dir, name='Motion Sequence'):
     src_engine = HERE / 'engine'
     src_web = HERE / 'web'
     for file in sorted(src_engine.rglob('*.js')):
         run('node', '--check', file)
 
-    res_dir = OUT / (name + '.app') / 'Contents' / 'Resources'
+    res_dir = out_dir / (name + '.app') / 'Contents' / 'Resources'
     out_web = res_dir / 'web'
     if out_web.exists():
         shutil.rmtree(out_web)
@@ -66,25 +67,35 @@ def build_web(name='Motion Sequence'):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
+    out_dir = pathlib.Path(args[0]).resolve() if args and not args[0].startswith('-') else (HERE / '.build' / 'dist')
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     web_only = '--web' in args
     app_only = '--app' in args
-    resources = build_web('Motion Sequence')
+    plugins_only = '--plugins-only' in args
+    no_host = '--no-host' in args
+
+    resources = None
+    if not plugins_only:
+        resources = build_web(out_dir, 'Motion Sequence')
 
     if not web_only:
-        bundle(
-            'Motion Sequence',
-            'MotionSequence',
-            dict(
-                NSCameraUsageDescription='Uses local Vision hand, face, and body tracking without storing or transmitting video.',
-                NSHighResolutionCapable=True,
-                NSPrincipalClass='NSApplication',
-            ),
-            'mac/App.mm',
-            'Cocoa WebKit AVFoundation CoreMedia CoreVideo CoreGraphics CoreImage Vision CoreMIDI',
-            short_version='2.0.0',
-        )
+        if not plugins_only:
+            bundle(
+                out_dir,
+                'Motion Sequence',
+                'MotionSequence',
+                dict(
+                    NSCameraUsageDescription='Uses local Vision hand, face, and body tracking without storing or transmitting video.',
+                    NSHighResolutionCapable=True,
+                    NSPrincipalClass='NSApplication',
+                ),
+                'mac/App.mm',
+                'Cocoa WebKit AVFoundation CoreMedia CoreVideo CoreGraphics CoreImage Vision CoreMIDI',
+                short_version='2.0.0',
+            )
         if not app_only:
-            component = dict(
+            key_comp = dict(
                 description='MIDI CC 20 to sidechain key',
                 factoryFunction='MotionKeyFactory',
                 manufacturer='MoSq',
@@ -95,20 +106,56 @@ if __name__ == '__main__':
                 type='aumu',
                 version=65536,
             )
-            au_path = bundle(
+            au_key = bundle(
+                out_dir,
                 'Motion Key',
                 'MotionKey',
-                dict(AudioComponents=[component]),
+                dict(AudioComponents=[key_comp]),
                 'mac/Key.mm',
                 'Foundation AudioToolbox',
-                plugin=True,
+                ext='.component',
             )
-            host_bin = OUT / 'host'
-            run(
-                'clang++', '-std=c++17', '-O2', '-fobjc-arc', '-Wno-deprecated-declarations',
-                'tests/host.mm', '-framework', 'AudioToolbox', '-framework', 'Foundation',
-                '-o', host_bin,
+            midifx_comp = dict(
+                description='Receives live CoreMIDI from Motion Sequence app for MIDI FX routing',
+                factoryFunction='MotionMidiFXFactory',
+                manufacturer='MoSq',
+                name='Motion Sequence: Motion MIDI FX',
+                sandboxSafe=True,
+                subtype='MsMf',
+                tags=['MIDI Effect'],
+                type='aumi',
+                version=65536,
             )
-            run(host_bin, au_path / 'Contents' / 'MacOS' / 'Motion Key', OUT / 'key.f32')
+            bundle(
+                out_dir,
+                'Motion MIDI FX',
+                'MotionMidiFX',
+                dict(AudioComponents=[midifx_comp]),
+                'mac/MidiFX.mm',
+                'Foundation AudioToolbox CoreMIDI',
+                ext='.component',
+            )
+            bundle(
+                out_dir,
+                'Motion MIDI FX',
+                'MotionMidiFX.clap',
+                dict(NSHumanReadableCopyright='MIT License — Motion Sequence'),
+                'mac/MidiFXClap.mm',
+                'Foundation CoreMIDI',
+                ext='.clap',
+                extra_flags=('-I', 'mac/vendor/clap/include'),
+                short_version='2.0.0',
+            )
+            if not no_host:
+                host_bin = out_dir / 'host'
+                run(
+                    'clang++', '-std=c++17', '-O2', '-fobjc-arc', '-Wno-deprecated-declarations',
+                    'tests/host.mm', '-framework', 'AudioToolbox', '-framework', 'Foundation',
+                    '-o', host_bin,
+                )
+                run(host_bin, au_key / 'Contents' / 'MacOS' / 'Motion Key', out_dir / 'key.f32')
 
-    print('Built Motion Sequence 2.0 resources in', resources)
+    if resources:
+        print('Built Motion Sequence 2.0 resources in', resources)
+    else:
+        print('Built Motion Sequence 2.0 plugins in', out_dir)

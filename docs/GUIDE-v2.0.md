@@ -211,6 +211,8 @@ python3 -m http.server 19461 --directory .build/camera-web --bind 127.0.0.1
 1. **DAW MIDI Learn 單路學習操作**：
    - 在 Logic Pro / Ableton Live 的 MIDI 輸入設定中，只啟用虛擬來源 **`Motion Sequence`**（CH 1），關閉其他軌道的 All Inputs 全埠監聽。
    - 切到 Studio 2.0 右側 **`直出路由 A`** 分頁：為避免多個同時變動的 CC 搶佔 DAW MIDI Learn，**先把不需要學習的其他路由點選 `停用`**，只留欲學習的路由（例如 `14-bit CC 21/53` 或 `CC 74`）保持 **`啟用`**，讓 DAW 進入 MIDI Learn 模式後，點擊該路由右上角的 **`試送`** 按鈕（系統會直接送出中點脈衝：7-bit CC 送 `64`、14-bit CC 送 MSB `64` / LSB `0`），DAW 立刻完成精準對應學習！最後再將其他路由點回 `啟用`。
+   - **GarageBand / Ableton Live**：GarageBand 與 Ableton 不支援插入 `aumi` MIDI FX 外掛；請於 MIDI 輸入選取虛擬來源 **`Motion Sequence`**，或使用 `Motion Key.component`（`aumu`）作側鏈鍵控。
+   - **Logic Pro / MainStage / REAPER / Bitwig（inline MIDI Plugin）**：執行 `make install-plugins` 後即可掛載 **`Motion MIDI FX.component`**（`aumi`，於 Logic MIDI FX 插槽／REAPER AUi）或 **`Motion MIDI FX.clap`**（CLAP Note Effect，置於 REAPER/Bitwig 合成器之前），與 `Motion Sequence.app` 透過無鎖 CoreMIDI 環形緩衝區即時連動並支援 `Active`、`Channel Filter`、`MIDI Thru`、`Transpose` 與 `CC Scale` DAW 自動化。
 2. **串接 `Motion Key.component` 側鏈壓縮**：
    - 在 DAW 新增一條軟體樂器軌，載入 Audio Unit **`Motion Sequence: Motion Key`**（類型 `aumu`、代號 `MsKy`、廠牌 `MoSq`），接收來自 `Motion Sequence` 的 MIDI。
    - **重要接線**：把此軌道的 Audio Output 改送往一條**不直接連進主混音的輔助 Bus**（例如 Bus 10，將該 Bus 設為無輸出）。`Motion Key` 會輸出最高峰值 `0.25` 的 **173 Hz 正弦波側鏈控制訊號**，不應直接混入音樂成品。

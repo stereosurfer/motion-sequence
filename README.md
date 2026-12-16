@@ -36,12 +36,13 @@ make verify
 
 Runs Layer 1 engine tests, Layer 2 physics + runtime tests, Open Standards (`MIDI 2.0 UMP`, `TUIO 2.0/1.1`, `OSCQuery`, `i18n` parity) tests, schema-validates all 6 JSON examples, dry-runs the OSC/TUIO senders, and builds the standalone web bundle.
 
-### Option B: Build Native macOS App & `Motion Key.component` AU
+### Option B: Build Native macOS App, AU MIDI FX & CLAP Plugins
 
 Requires macOS 13+, Apple Command Line Tools (`clang++`), Python 3.10+, and Node 20+:
 
 ```sh
 make build
+make install-plugins   # installs .component AUs + .clap into ~/Library/Audio/Plug-Ins/
 open ".build/dist/Motion Sequence.app"
 ```
 
@@ -89,9 +90,17 @@ python3 -B examples/send_tuio_demo.py --duration 6 --rate 30
 - **Loopback-only network I/O**: All native UDP (`:19197`, `:19198`, `:19199`) and HTTP OSCQuery (`:19200`) sockets bind exclusively to `127.0.0.1` (`INADDR_LOOPBACK`).
 - **Zero-`eval` expression sandbox & prototype-pollution guard**: Expressions compile via recursive-descent AST (`engine/expr.js`) and JSON imports reject `__proto__` / `constructor` / `prototype` own properties.
 
-## DAW / MIDI Plugin Roadmap
+## DAW / MIDI Plugin Compatibility (`mac/MidiFX.mm`, `mac/MidiFXClap.mm`, `mac/Key.mm`)
 
-Alongside the standalone `Motion Sequence.app` and the real-time lock-free `Motion Key.component` (`aumu` sidechain Audio Unit in `mac/Key.mm`), a companion **AU MIDI FX (`aumi`) / VST3 / CLAP MIDI Effect** target lets DAW hosts run MIDI/OSC/TUIO physics & combinator transforms inline on MIDI tracks while receiving loopback camera gestures from the companion app (keeping macOS TCC camera permissions and real-time audio-thread safety cleanly isolated).
+Because macOS ties TCC camera permissions to the host process bundle (`NSCameraUsageDescription`) and real-time audio callbacks prohibit blocking/allocations, Motion Sequence pairs the standalone companion app (`Motion Sequence.app`) with lock-free real-time DAW plugins listening automatically to the `"Motion Sequence"` CoreMIDI source:
+
+| Plugin Bundle | Format / ID | Automatable Parameters | Supported DAWs |
+|---|---|---|---|
+| `Motion MIDI FX.component` | AUv2 MIDI FX (`aumi` / `MsMf` / `MoSq`) | `Active`, `Channel Filter`, `MIDI Thru`, `Transpose`, `CC Scale` | **Logic Pro**, **MainStage**, **REAPER** |
+| `Motion MIDI FX.clap` | CLAP 1.2 Note Effect (`org.motionsequence.midifx`) | `Active`, `Channel Filter`, `MIDI Thru`, `Transpose`, `CC Scale` | **REAPER**, **Bitwig Studio**, **Ardour** |
+| `Motion Key.component` | AUv2 Instrument (`aumu` / `MsKy` / `MoSq`) | CC 20 → 173 Hz sidechain envelope key | **Logic Pro**, **GarageBand**, **REAPER** |
+
+Note: **GarageBand (macOS)** supports standard `aumu` instruments (like `Motion Key.component`) and receives the external `"Motion Sequence"` CoreMIDI source directly, but does not expose an inline MIDI FX (`aumi`) insert slot. Validate AU plugins anytime with `auval -v aumi MsMf MoSq` and `auval -v aumu MsKy MoSq`.
 
 ## License
 

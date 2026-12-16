@@ -879,6 +879,7 @@ public:
         if (fd < 0) return false;
         int yes = 1;
         setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &yes, sizeof(yes));
         sockaddr_in addr = localPort(port);
         if (bind(fd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) < 0 ||
             listen(fd, 16) < 0 ||
@@ -909,7 +910,10 @@ public:
                     int cfd = accept(fd, nullptr, nullptr);
                     if (cfd < 0) break;
                     int noSigPipe = 1;
-                    setsockopt(cfd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, sizeof(noSigPipe));
+                    if (setsockopt(cfd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, sizeof(noSigPipe)) < 0) {
+                        close(cfd);
+                        continue;
+                    }
                     int cflags = fcntl(cfd, F_GETFL, 0);
                     if (cflags >= 0) fcntl(cfd, F_SETFL, cflags & ~O_NONBLOCK);
                     timeval tv{1, 0};

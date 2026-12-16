@@ -609,9 +609,12 @@ macOS 原生宿主（[mac/Bridge.h](../mac/Bridge.h) 與 [mac/App.mm](../mac/App
 | `127.0.0.1:19199` | **OSC 1.0 Out**（預設） | `App.mm` `op: 'osc'` 送出任意 `/` 開頭位址（路徑長 `<= 4096 bytes`，無控制字元），依參數型態自動編碼為 `,f` / `,i` / `,s` / `,T` / `,F`。 |
 | `127.0.0.1:19200` | **OSCQuery HTTP Server**（可選） | `App.mm` `op: 'oscQuery'` 開啟。僅監聽 `127.0.0.1` 提供 `GET /?HOST_INFO`、`GET /`、`GET /<path>` 與 `?VALUE`/`?TYPE`/`?RANGE`/`?ACCESS`/`?DESCRIPTION` JSON 回應。 |
 
-### 7.3 `Motion Key.component` 側鏈 Audio Unit
+### 7.3 `Motion Key.component` 側鏈與 `Motion MIDI FX` 外掛（AU `'aumi'` / CLAP 1.2）
 
-[mac/Key.mm](../mac/Key.mm) 與 [build.py](../build.py) 建置獨立 AUv2 樂器外掛：
+[mac/Key.mm](../mac/Key.mm)、[mac/MidiFX.mm](../mac/MidiFX.mm)、[mac/MidiFXClap.mm](../mac/MidiFXClap.mm) 與 [mac/MidiBridgeCore.h](../mac/MidiBridgeCore.h) 透過共享無鎖環形緩衝區建置三款原生 DAW 外掛：
+- **`Motion MIDI FX.component`（AUv2 `'aumi'` / `'MsMf'` / `'MoSq'`）**：Logic Pro / MainStage / REAPER inline MIDI FX 外掛，支援 `MIDIOutputCallback`、DAW Thru 合併與自動追蹤 `"Motion Sequence"` CoreMIDI 來源，音訊執行緒零配置、零系統鎖；`Transpose` 切換時精準維持原音高 Note Off 防掛音，`Active: On → Off` 即時送出 CC 123 All Notes Off。
+- **`Motion MIDI FX.clap`（CLAP 1.2 Note Effect / `org.motionsequence.midifx`）**：REAPER / Bitwig / Ardour 原生 CLAP 外掛，實作 `note-ports`、`params`（5 項可自動化參數）與 `state` 狀態保存／讀取。
+- **`Motion Key.component`（AUv2 `'aumu'` / `'MsKy'` / `'MoSq'`）**：側鏈控制訊號產生器，`sandboxSafe = true`：
 - **AudioComponent 識別**：`type = 'aumu'`、`subtype = 'MsKy'`、`manufacturer = 'MoSq'`、`name = 'Motion Sequence: Motion Key'`、`sandboxSafe = true`。
 - **側鏈訊號特性**：
   - 監聽**任意 MIDI 通道的 CC 20**（CC 120 / CC 123 觸發立即靜音；忽略其他 CC 編號）。

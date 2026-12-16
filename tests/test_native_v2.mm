@@ -590,7 +590,7 @@ static int testLiveLoopback(bool requireLiveIO) {
     const char lineReq[] = "GET /\r\nHost: 127.0.0.1\r\n\r\n";
     assert(rawSendRecv(lineReq, sizeof(lineReq) - 1).find("200 OK") != std::string::npos);
 
-    // Abrupt client disconnect on large JSON payload must not kill server via SIGPIPE
+    // Abrupt client disconnects on large JSON payload must not kill server via SIGPIPE
     NSMutableString *bigStr = [NSMutableString stringWithCapacity:200000];
     for (int i = 0; i < 4000; ++i) [bigStr appendString:@"MotionSequence20_PaddingPayload_"];
     oq.update(@{
@@ -598,7 +598,7 @@ static int testLiveLoopback(bool requireLiveIO) {
         @"DESCRIPTION": bigStr,
         @"CONTENTS": @{}
     }, nil);
-    {
+    for (int k = 0; k < 5; ++k) {
         int cfd = socket(AF_INET, SOCK_STREAM, 0);
         assert(cfd >= 0);
         sockaddr_in sa = localPort(oqPort);
