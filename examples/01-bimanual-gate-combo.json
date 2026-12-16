@@ -1,0 +1,156 @@
+{
+  "v": 2,
+  "id": "bimanual-gate-combo",
+  "name": "雙手開閘與組合連招",
+  "subtitle": "Bimanual Gate + Strip CC + Combo",
+  "description": "範例 01：左手於圓區 A（zoneA）捏合開啟 state.armA 閘門後，右手食指在長方條（stripR）由下往上推升送出 MIDI CC 74 與 OSC /motion/2/strip，並連續進入頂端矩形區 B（zoneB）觸發 E 大調和弦；左手一旦放開捏合，立即截斷並歸零連續輸出。",
+  "defaultChannel": 1,
+  "bus": {
+    "minConfidence": 0.45,
+    "pinchEnter": 0.34,
+    "pinchExit": 0.58
+  },
+  "zones": [
+    {
+      "id": "zoneA",
+      "name": "左手開閘區 A",
+      "shape": "circle",
+      "x": 0.25,
+      "y": 0.55,
+      "r": 0.14,
+      "targets": ["L.pinch"],
+      "exitMargin": 0.12,
+      "color": "#d4b47c"
+    },
+    {
+      "id": "stripR",
+      "name": "右手推桿長方條",
+      "shape": "strip",
+      "x": 0.72,
+      "y": 0.58,
+      "w": 0.1,
+      "h": 0.44,
+      "rotate": 0,
+      "axis": "vertical",
+      "targets": ["R.index"],
+      "exitMargin": 0.08,
+      "color": "#7fa8c4"
+    },
+    {
+      "id": "zoneB",
+      "name": "右手組合觸發區 B",
+      "shape": "rect",
+      "x": 0.72,
+      "y": 0.22,
+      "w": 0.16,
+      "h": 0.14,
+      "rotate": 0,
+      "targets": ["R.index"],
+      "exitMargin": 0.1,
+      "color": "#c98a6b"
+    }
+  ],
+  "rules": [
+    {
+      "id": "armA",
+      "name": "左手區 A 捏合開閘",
+      "type": "gate",
+      "stateKey": "armA",
+      "when": "inZone('L.pinch','zoneA') && L.pinching == 1",
+      "dwellMs": 40,
+      "dropGraceMs": 45,
+      "releaseMs": 35,
+      "cooldownMs": 0,
+      "onEnter": [
+        { "type": "audio_cue", "cue": "gate_on" },
+        { "type": "osc_msg", "address": "/motion/2/gateA", "args": [1] }
+      ],
+      "onExit": [
+        { "type": "audio_cue", "cue": "gate_off" },
+        { "type": "osc_msg", "address": "/motion/2/gateA", "args": [0] }
+      ]
+    }
+  ],
+  "sequences": [
+    {
+      "id": "comboB",
+      "name": "右手推條進區 B 連招",
+      "require": "state.armA == 1",
+      "maxGapMs": 350,
+      "cooldownMs": 400,
+      "steps": [
+        {
+          "id": "enter_strip",
+          "name": "進入右手長方條",
+          "when": "inZone('R.index','stripR')",
+          "dwellMs": 60,
+          "dropGraceMs": 45,
+          "releaseMs": 25,
+          "windowMs": 4000
+        },
+        {
+          "id": "hit_b",
+          "name": "推升進入區 B",
+          "when": "inZone('R.index','zoneB')",
+          "dwellMs": 60,
+          "dropGraceMs": 45,
+          "releaseMs": 40,
+          "windowMs": 3500
+        }
+      ],
+      "onComplete": [
+        { "type": "midi_note", "channel": 1, "note": 64, "chord": [68, 71, 76], "velocity": 108, "durationMs": 360 },
+        { "type": "osc_msg", "address": "/motion/2/combo", "args": [1, 64] },
+        { "type": "audio_cue", "cue": "glass", "voice": "glass", "note": 64, "chord": [68, 71, 76], "velocity": 108, "durationMs": 360 }
+      ]
+    }
+  ],
+  "physics": {
+    "world": {
+      "gravity": 0.85,
+      "gravityExpr": null,
+      "airDrag": 0.08,
+      "wallRestitution": 0.86,
+      "bounds": { "x0": 0.02, "y0": 0.04, "x1": 0.98, "y1": 0.96 }
+    },
+    "objects": []
+  },
+  "routes": [
+    {
+      "id": "r_strip_cc",
+      "name": "右手長方條推桿 → CC 74 濾波",
+      "enabled": true,
+      "source": "inZone('R.index','stripR') ? 1 - zoneU('R.index','stripR') : 0",
+      "gate": "state.armA == 1",
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0.02,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 12,
+      "releaseMs": 0,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 74, "bits": 7 }
+    },
+    {
+      "id": "r_strip_osc",
+      "name": "右手長方條 → OSC 軸值",
+      "enabled": true,
+      "source": "inZone('R.index','stripR') ? 1 - zoneU('R.index','stripR') : 0",
+      "gate": "state.armA == 1",
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "scurve",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 14,
+      "releaseMs": 0,
+      "target": { "type": "osc", "address": "/motion/2/strip" }
+    }
+  ]
+}

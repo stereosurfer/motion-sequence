@@ -1,0 +1,159 @@
+{
+  "v": 2,
+  "id": "palm-pingpong",
+  "name": "雙手掌心乒乓",
+  "subtitle": "Bimanual Palm Ping-Pong",
+  "description": "範例 03：左右手掌（L.palm / R.palm）與掌心傾角（L.palmAngle / R.palmAngle）綁定為旋轉擋板（paddleL / paddleR）對打乒乓能量球（ball1）。球體 X 控制聲像 CC 10、高度控制濾波亮度 CC 74；左拍擊球、右拍擊球與撞牆分別送出 MIDI 60、67、72 與獨立 OSC 位址。",
+  "defaultChannel": 1,
+  "bus": {
+    "minConfidence": 0.45,
+    "pinchEnter": 0.34,
+    "pinchExit": 0.58
+  },
+  "zones": [],
+  "rules": [
+    {
+      "id": "hitPaddleL",
+      "name": "左掌擊球",
+      "type": "combo",
+      "when": "obj.paddleL.impact > 0.05",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 20,
+      "cooldownMs": 80,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 60, "velocity": 108, "durationMs": 170 },
+        { "type": "osc_msg", "address": "/motion/2/pingpong/hitL", "args": [1] },
+        { "type": "audio_cue", "cue": "drum", "voice": "drum", "note": 60, "velocity": 108, "durationMs": 170 }
+      ]
+    },
+    {
+      "id": "hitPaddleR",
+      "name": "右掌擊球",
+      "type": "combo",
+      "when": "obj.paddleR.impact > 0.05",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 20,
+      "cooldownMs": 80,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 67, "velocity": 108, "durationMs": 170 },
+        { "type": "osc_msg", "address": "/motion/2/pingpong/hitR", "args": [1] },
+        { "type": "audio_cue", "cue": "glass", "voice": "glass", "note": 67, "velocity": 108, "durationMs": 170 }
+      ]
+    },
+    {
+      "id": "hitWall",
+      "name": "球撞牆回彈",
+      "type": "combo",
+      "when": "obj.ball1.impact > 0.06 && obj.paddleL.impact < 0.05 && obj.paddleR.impact < 0.05",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 20,
+      "cooldownMs": 80,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 72, "velocity": 84, "durationMs": 130 },
+        { "type": "osc_msg", "address": "/motion/2/pingpong/wall", "args": [1] },
+        { "type": "audio_cue", "cue": "reed", "voice": "reed", "note": 72, "velocity": 84, "durationMs": 130 }
+      ]
+    }
+  ],
+  "sequences": [],
+  "physics": {
+    "world": {
+      "gravity": 0.18,
+      "gravityExpr": null,
+      "airDrag": 0.01,
+      "wallRestitution": 0.98,
+      "bounds": { "x0": 0.03, "y0": 0.05, "x1": 0.97, "y1": 0.95 }
+    },
+    "objects": [
+      {
+        "id": "ball1",
+        "type": "ball",
+        "name": "乒乓能量球",
+        "x": 0.5,
+        "y": 0.42,
+        "z": 0.5,
+        "vx": 0.65,
+        "vy": -0.08,
+        "vz": 0,
+        "radius": 0.034,
+        "mass": 1,
+        "restitution": 1.0,
+        "gravityScale": 0.15,
+        "interactMode": "none",
+        "bindHand": "any",
+        "color": "#e5cf9a"
+      },
+      {
+        "id": "paddleL",
+        "type": "paddle",
+        "name": "左手掌擋板",
+        "x": 0.22,
+        "y": 0.5,
+        "width": 0.22,
+        "height": 0.032,
+        "angle": -1.5707963267948966,
+        "bindTarget": "L.palm",
+        "angleFrom": "L.palmAngle",
+        "restitution": 1.05,
+        "velocityBoost": 0.45,
+        "color": "#7fa8c4"
+      },
+      {
+        "id": "paddleR",
+        "type": "paddle",
+        "name": "右手掌擋板",
+        "x": 0.78,
+        "y": 0.5,
+        "width": 0.22,
+        "height": 0.032,
+        "angle": -1.5707963267948966,
+        "bindTarget": "R.palm",
+        "angleFrom": "R.palmAngle",
+        "restitution": 1.05,
+        "velocityBoost": 0.45,
+        "color": "#d48d6a"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "r_pp_pan",
+      "name": "球 X → CC 10 聲像",
+      "enabled": true,
+      "source": "obj.ball1.x",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0.03,
+      "inMax": 0.97,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 10,
+      "releaseMs": 10,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 10, "bits": 7 }
+    },
+    {
+      "id": "r_pp_height",
+      "name": "球 Y → CC 74 亮度",
+      "enabled": true,
+      "source": "1 - obj.ball1.y",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 12,
+      "releaseMs": 12,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 74, "bits": 7 }
+    }
+  ]
+}

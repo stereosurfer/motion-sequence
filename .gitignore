@@ -1,0 +1,9 @@
+# Build outputs & local caches
+.build/
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+web/camera-models/
+*.mp4
+*.webm

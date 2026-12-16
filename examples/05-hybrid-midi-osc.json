@@ -1,0 +1,170 @@
+{
+  "v": 2,
+  "id": "hybrid-midi-osc",
+  "name": "混合 MIDI 踏板 + TouchOSC 舞台",
+  "subtitle": "Hybrid Hand + MIDI CC 64 + TouchOSC + Motion Key",
+  "description": "範例 05：外部 MIDI CC 64 延音踏板（或 send_osc_demo.py 的 OSC /gate/a）開啟 state.pedalGate；TouchOSC /xy1 即時移動圓形目標區（zoneOscPad），/world/gravity 透過 param 路由改寫物理重力；踏板開閘時進入動態區觸發和弦、右手高度輸出 14-bit CC 21/53，重力球速度驅動 CC 20 送往 Motion Key.component 側鏈。",
+  "defaultChannel": 1,
+  "bus": {
+    "minConfidence": 0.45,
+    "pinchEnter": 0.34,
+    "pinchExit": 0.58
+  },
+  "zones": [
+    {
+      "id": "zoneOscPad",
+      "name": "TouchOSC 動態感應區",
+      "shape": "circle",
+      "x": 0.5,
+      "y": 0.5,
+      "r": 0.16,
+      "xExpr": "sig('osc./xy1.0') >= 0 ? clamp(sig('osc./xy1.0'), 0.1, 0.9) : 0.5",
+      "yExpr": "sig('osc./xy1.1') >= 0 ? clamp(sig('osc./xy1.1'), 0.1, 0.9) : 0.5",
+      "targets": ["R.index", "L.index"],
+      "exitMargin": 0.1,
+      "color": "#9ab89c"
+    }
+  ],
+  "rules": [
+    {
+      "id": "pedalGate",
+      "name": "外部 MIDI CC 64 踏板或 OSC /gate/a 開閘",
+      "type": "gate",
+      "stateKey": "pedalGate",
+      "when": "midi.ch1.cc64 >= 0.5 || sig('osc./gate/a') >= 0.5",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 20,
+      "cooldownMs": 0,
+      "onEnter": [
+        { "type": "audio_cue", "cue": "gate_on" },
+        { "type": "osc_msg", "address": "/motion/2/pedal", "args": [1] }
+      ],
+      "onExit": [
+        { "type": "audio_cue", "cue": "gate_off" },
+        { "type": "osc_msg", "address": "/motion/2/pedal", "args": [0] }
+      ]
+    },
+    {
+      "id": "oscZoneTrigger",
+      "name": "踏板開啟＋進入 TouchOSC 動態區",
+      "type": "combo",
+      "require": "state.pedalGate == 1",
+      "when": "inZone('R.index','zoneOscPad') || inZone('L.index','zoneOscPad')",
+      "dwellMs": 50,
+      "dropGraceMs": 40,
+      "releaseMs": 60,
+      "cooldownMs": 320,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 69, "chord": [73, 76], "velocity": 105, "durationMs": 320 },
+        { "type": "osc_msg", "address": "/motion/2/hybrid/trigger", "args": [1, 69] },
+        { "type": "audio_cue", "cue": "reed", "voice": "reed", "note": 69, "chord": [73, 76], "velocity": 105, "durationMs": 320 }
+      ]
+    }
+  ],
+  "sequences": [],
+  "physics": {
+    "world": {
+      "gravity": 0.6,
+      "gravityExpr": null,
+      "airDrag": 0.05,
+      "wallRestitution": 0.88,
+      "bounds": { "x0": 0.04, "y0": 0.06, "x1": 0.96, "y1": 0.94 }
+    },
+    "objects": [
+      {
+        "id": "ball1",
+        "type": "ball",
+        "name": "重力場共鳴球",
+        "x": 0.36,
+        "y": 0.36,
+        "z": 0.5,
+        "vx": 0.28,
+        "vy": 0.08,
+        "vz": 0,
+        "radius": 0.036,
+        "mass": 1,
+        "restitution": 0.9,
+        "gravityScale": 1.0,
+        "interactMode": "grab_throw",
+        "bindHand": "any",
+        "grabDist": 0.15,
+        "color": "#c4a476"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "r_osc_gravity",
+      "name": "TouchOSC /world/gravity → 物理重力",
+      "enabled": true,
+      "source": "sig('osc./world/gravity') >= -2 ? sig('osc./world/gravity') : 0.6",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": -2,
+      "inMax": 4,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": -2,
+      "outMax": 4,
+      "attackMs": 15,
+      "releaseMs": 15,
+      "target": { "type": "param", "paramPath": "world.gravity" }
+    },
+    {
+      "id": "r_hybrid_cc",
+      "name": "踏板閘控右手高度 → 14-bit CC 21/53",
+      "enabled": true,
+      "source": "1 - y('R.index')",
+      "gate": "state.pedalGate == 1",
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0.02,
+      "curve": "scurve",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 16,
+      "releaseMs": 0,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 21, "bits": 14 }
+    },
+    {
+      "id": "r_hybrid_ball",
+      "name": "共鳴球高度 → CC 74 亮度",
+      "enabled": true,
+      "source": "1 - obj.ball1.y",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 14,
+      "releaseMs": 14,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 74, "bits": 7 }
+    },
+    {
+      "id": "r_motion_key",
+      "name": "共鳴球速率 → CC 20 Motion Key 側鏈",
+      "enabled": true,
+      "source": "obj.ball1.speed",
+      "gate": null,
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1.8,
+      "deadzone": 0.02,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 8,
+      "releaseMs": 135,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 20, "bits": 7 }
+    }
+  ]
+}

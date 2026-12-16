@@ -1,0 +1,70 @@
+// Motion Sequence 2.0 — LikeC4 詞彙與語意定義
+
+specification {
+  element input_adapter {
+    notation "多源輸入介面：攝影機追蹤、MIDI In、OSC In 與模擬器"
+    style { shape browser; color slate }
+  }
+  element bus {
+    notation "統一訊號匯流排：正規化 Frame v2、派生手勢特徵與全域狀態字典"
+    style { shape queue; color sky }
+  }
+  element layer1_direct {
+    notation "第一層 Path A：直出控制調變路由與可選 Gate 閘門"
+    style { shape rectangle; color blue }
+  }
+  element layer1_logic {
+    notation "第一層 Path B：多形狀螢幕區域、安全表達式、組合鍵與平行序列"
+    style { shape rectangle; color indigo }
+  }
+  element layer2_physics {
+    notation "第二層物理舞台：彈力球、公轉約束、乒乓擋板、弦與箭及遙測回流"
+    style { shape rectangle; color amber }
+  }
+  element output_adapter {
+    notation "統一輸出匯流排：MIDI Out、任意位址 OSC Out 與側鏈音訊"
+    style { shape storage; color green }
+  }
+  element host_ui {
+    notation "單一舞台操作介面：典雅低刺激控制面、編輯隔離保護與本地試聽"
+    style { shape browser; color green }
+  }
+  element native_host {
+    notation "macOS 原生宿主與 Audio Unit 側鏈外掛"
+    style { shape component; color secondary }
+  }
+  element store {
+    notation "專案設定庫、範例配方 JSON 與歷史回復"
+    style { shape storage; color muted }
+  }
+
+  tag reused_v133    // 沿用並強化自 Motion Sequence 1.3.3
+  tag new_v2         // Motion Sequence 2.0 全新架構模組
+  tag realtime_loop  // 每幀確定性同步計算迴路
+
+  relationship signal_flow {
+    notation "標準化訊號流：正規化遙測、派生特徵與連續控制值"
+    color sky
+    line solid
+  }
+  relationship control_gate {
+    notation "狀態與閘門控制：開啟/關閉/切換與事件觸發"
+    color indigo
+    line dashed
+  }
+  relationship physics_feedback {
+    notation "物理閉環回流：物件位置/速度/張力/撞擊寫回匯流排"
+    color amber
+    line solid
+  }
+  relationship host_bridge {
+    notation "原生橋接或瀏覽器 API 介面"
+    color green
+    line solid
+  }
+  relationship external_io {
+    notation "外部硬體或跨軟體通訊（CoreMIDI / OSC 1.0 Loopback）"
+    color gray
+    line dotted
+  }
+}

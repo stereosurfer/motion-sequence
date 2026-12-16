@@ -1,0 +1,47 @@
+// Motion Sequence 2.0 — 五張架構視圖定義
+
+views {
+  view system_overview {
+    title 'Motion Sequence 2.0｜四層平台全貌與雙向閉環'
+    description '展示統一輸入匯流排、第一層雙路(直出控制 vs 區域組合鍵)、第二層物理物件舞台及其遙測回流閉環。'
+    include external_devices
+    include input_layer.signal_bus
+    include layer1.direct_patch, layer1.zone_engine, layer1.combinator_gate, layer1.parallel_seq
+    include layer2.physics_world, layer2.obj_ball, layer2.obj_paddle, layer2.obj_string_arrow, layer2.telemetry_loop
+    include output_layer.patchbay_dispatcher, output_layer.midi_out, output_layer.osc_out, output_layer.oscquery_server, output_layer.audio_sidechain, output_layer.stage_ui
+  }
+
+  view input_signal_bus {
+    title '輸入正規化｜攝影機、MIDI In 與 OpenOSC/TouchOSC 匯流排'
+    description '雙手 chirality + 軌跡追蹤防止交叉錯亂，並融合外部 MIDI 與原生 UDP OSC 1.0 進入同一份 Signal Bus。'
+    include external_devices
+    include input_layer.*
+    include layer1.direct_patch, layer1.zone_engine
+  }
+
+  view layer1_dual_path {
+    title '第一層雙路｜直出路由 (Path A) 與可程式化區域組合鍵 (Path B)'
+    description '示範「左手區 A 捏合開閘 → 右手連續推 CC / 觸發組合鍵 → 左手放開關閘」如何由雙路協同實現。'
+    include input_layer.signal_bus
+    include layer1.*
+    include output_layer.patchbay_dispatcher, output_layer.midi_out, output_layer.osc_out
+  }
+
+  view layer2_physics_loop {
+    title '第二層物理閉環｜公轉彈力球、雙手乒乓、弦與箭回流匯流排'
+    description '物理物件受手勢抓取/公轉/拉弓約束，產生的座標、速度、張力與撞擊回寫 Signal Bus 轉為控制訊號或區域觸發。'
+    include input_layer.signal_bus
+    include layer2.*
+    include layer1.zone_engine, layer1.direct_patch
+    include output_layer.patchbay_dispatcher, output_layer.audio_sidechain
+  }
+
+  view runtime_deployment {
+    title '部署架構｜macOS 原生宿主 (WKWebView + CoreMIDI/OSC) 與離線測試'
+    description 'App.mm/Bridge.h/Tracking.h 承載原生硬體 I/O，透過 UMD 無建置架構共享同一套純 JS 引擎與 Stage UI。'
+    include external_devices
+    include macos_app
+    include input_layer.cam_vision, input_layer.cam_mediapipe, input_layer.midi_in, input_layer.osc_in, input_layer.tuio_in, input_layer.sim_input, input_layer.signal_bus
+    include output_layer.*
+  }
+}

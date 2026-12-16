@@ -1,0 +1,191 @@
+// Motion Sequence 2.0 — 平台元件與資料流架構模型
+
+model {
+  // 外部裝置與軟體環境
+  external_devices = input_adapter '外部裝置與演奏者' {
+    description '真人表演者雙手/身體、硬體 MIDI 控制器、TouchOSC/OpenOSC 平板與 DAW 宿主'
+    style { shape person; color muted }
+  }
+
+  // 第一段：統一輸入層 & Signal Bus
+  input_layer = bus '統一輸入層 Input Bus' {
+    cam_vision = input_adapter 'Apple Vision 追蹤' {
+      #reused_v133
+      description 'macOS 原生 AVFoundation + Vision 21 點手部(含 chirality 左右手)、臉部與全身骨架'
+    }
+    cam_mediapipe = input_adapter 'MediaPipe 離線追蹤' {
+      #reused_v133
+      description '瀏覽器同尺寸畫布對齊繪製與 MediaPipe 0.10.21 WASM 本機辨識'
+    }
+    midi_in = input_adapter 'MIDI 1.0/2.0 Input (CoreMIDI / Web MIDI)' {
+      #new_v2
+      description '接收硬體控制器、MIDI 2.0 UMP (kMIDIProtocol_2_0) 與虛擬埠寫入 midi.*'
+    }
+    osc_in = input_adapter 'OSC 1.0 & TUIO Input (:19197 / :19198)' {
+      #new_v2
+      description '原生 OSC 1.0 UDP 解碼器(含 #bundle 與 timetag/double) 與 TUIO 2.0/1.1 指標/Token 狀態追蹤'
+    }
+    tuio_in = input_adapter 'TUIO 2.0 / 1.1 空間追蹤器' {
+      #new_v2
+      description '解析 /tuio2/{frm,ptr,tok,bnd,alv} 與 /tuio/2D{cur,obj} 寫入持久點位與 tuio.* 訊號'
+    }
+    sim_input = input_adapter '模擬演奏器與滑鼠觸控' {
+      #new_v2
+      description '確定性雙手示範軌跡、舞台指標拖放與虛擬 MIDI/OSC 測試注入'
+    }
+    signal_bus = bus '統一訊號匯流排 Signal Bus' {
+      #new_v2, #realtime_loop
+      description '跨幀軌跡配對鎖定左右手、掌寬正規化捏合遲滯、curl/spread/vel 派生特徵與 state/zone/obj 統一字典'
+    }
+
+    cam_vision -[signal_flow]-> signal_bus '送入 Frame 含 chirality'
+    cam_mediapipe -[signal_flow]-> signal_bus '送入鏡像對齊點位'
+    midi_in -[signal_flow]-> signal_bus '寫入 midi.ch*.cc*/note*（支援 32-bit float）'
+    osc_in -[signal_flow]-> signal_bus '寫入 osc.<address>'
+    osc_in -[signal_flow]-> tuio_in '分流 /tuio2/* 與 /tuio/* 封包'
+    tuio_in -[signal_flow]-> signal_bus '寫入持久 tuio:ptr/tok 點位與 tuio.*'
+    sim_input -[signal_flow]-> signal_bus '寫入模擬手勢、TUIO 與測試訊號'
+  }
+
+  // 第二段：第一層 手勢與控制層（雙路並行）
+  layer1 = layer1_logic '第一層：手勢與控制層（雙路並行）' {
+    zone_engine = layer1_logic 'Path B · 多形狀螢幕區域引擎' {
+      #new_v2, #realtime_loop
+      description '支援圓球、橢圓、方塊、長方條(含 u/v 軸值)與自訂多邊形；支援動態座標與 Schmitt exitMargin'
+    }
+    expr_engine = layer1_logic 'Path B · 安全表達式 AST' {
+      #new_v2, #realtime_loop
+      description '零 eval 遞迴下降解析器，支援算術/三角/幾何/比較/布林/if、inZone/zoneU/sig/state'
+    }
+    combinator_gate = layer1_logic 'Path B · 雙手 Gate / Latch / Combo' {
+      #new_v2, #realtime_loop
+      description '按住開閘(Gate)、切換鎖定(Latch)與組合鍵(Combo)，寫入 state.* 並派發離散動作'
+    }
+    parallel_seq = layer1_logic 'Path B · 平行動作序列狀態機' {
+      #new_v2, #realtime_loop
+      description '多條獨立步進機平行運作，支援 dwell / dropGrace / window / cooldown 與每步動作'
+    }
+    direct_patch = layer1_direct 'Path A · 直出控制調變路由' {
+      #new_v2, #realtime_loop
+      description '任意 Signal Bus 訊號/公式 → 可選 Gate 閘門(zero/hold) → 死區/曲線/Attack-Release 平滑 → 輸出'
+    }
+
+    zone_engine -[signal_flow]-> expr_engine '回寫 zone.<id>.{active,u,v}'
+    expr_engine -[control_gate]-> combinator_gate '求值前置條件與觸發運算'
+    expr_engine -[control_gate]-> parallel_seq '求值各步進入/離開條件'
+    combinator_gate -[control_gate]-> direct_patch 'state.* 控制路由 Gate 開關與截斷'
+    combinator_gate -[control_gate]-> parallel_seq 'state.* 作序列前置閘門'
+  }
+
+  // 第三段：第二層 螢幕物理物件層
+  layer2 = layer2_physics '第二層：螢幕物理物件層（互動舞台）' {
+    physics_world = layer2_physics '固定子步長物理世界' {
+      #new_v2, #realtime_loop
+      description '<=1/180s 子步積分、重力/空氣阻尼/牆面彈性可受 Signal Bus 即時調變'
+    }
+    obj_ball = layer2_physics '彈力球與繞指尖公轉發射' {
+      #new_v2, #realtime_loop
+      description '支援自由反彈、grab_throw 抓放與 orbit_launch（捏合繞指尖旋轉→放開沿切線射出）'
+    }
+    obj_paddle = layer2_physics '手掌擋板（雙手乒乓）' {
+      #new_v2, #realtime_loop
+      description '綁定雙手掌座標與傾角，與球進行 OBB 碰撞並傳遞擊球動量'
+    }
+    obj_string_arrow = layer2_physics '弦與箭（拉弓蓄力／撥弦）' {
+      #new_v2, #realtime_loop
+      description '雙端點彈性弦支援撥弦振動，拉開累積 tension 放開沿反方向射出箭矢命中區域'
+    }
+    telemetry_loop = bus '物理遙測回流匯流排' {
+      #new_v2, #realtime_loop
+      description '每幀寫出 obj.<id> 座標、速度、張力與撞擊，並做物件入區二次判定'
+    }
+
+    physics_world -[physics_feedback]-> obj_ball '推進球體運動與球牆/球球碰撞'
+    physics_world -[physics_feedback]-> obj_paddle '更新掌拍位置角度與擊球衝量'
+    physics_world -[physics_feedback]-> obj_string_arrow '推進弦振動、拉弓張力與箭矢飛行'
+    obj_ball -[physics_feedback]-> telemetry_loop '寫出座標/速度/角速度/撞擊'
+    obj_paddle -[physics_feedback]-> telemetry_loop '寫出擋板速度/傾角/擊球'
+    obj_string_arrow -[physics_feedback]-> telemetry_loop '寫出張力/振動/箭矢座標命中'
+  }
+
+  // 第四段：統一輸出層 & 宿主介面
+  output_layer = output_adapter '統一輸出與宿主層' {
+    patchbay_dispatcher = output_adapter 'Patchbay 動作與碰撞檢查器' {
+      #new_v2, #realtime_loop
+      description '7/14-bit CC 衝突檢查、Note On/Off 自動配對、編輯/Esc 安全 flushAll()'
+    }
+    midi_out = output_adapter 'MIDI 1.0/2.0 Out (CoreMIDI UMP / Web MIDI)' {
+      #reused_v133
+      description '輸出 7/14-bit MIDI 1.0 與 32-bit MIDI 2.0 UMP (kMIDIProtocol_2_0) 雙虛擬埠，附掛音保護'
+    }
+    osc_out = output_adapter 'OSC 1.0 Out (:19199)' {
+      #new_v2
+      description '依任意自訂位址送出 float32/int32/string 封包，支援 TouchOSC 雙向同步'
+    }
+    oscquery_server = output_adapter 'OSCQuery HTTP Server (:19200)' {
+      #new_v2
+      description '僅聽 127.0.0.1 提供 /?HOST_INFO 與即時參數樹探索（VALUE/RANGE/TYPE/ACCESS）'
+    }
+    audio_sidechain = native_host 'Motion Key AU & 本地試聽合成器' {
+      #reused_v133
+      description 'Motion Key.component (aumu/MsKy) 側鏈載波 + 琉璃/乒乓/撥弦/弓箭 Web Audio 即時試聽'
+    }
+    stage_ui = host_ui 'Motion Studio 2.0 四語單一舞台介面' {
+      #new_v2
+      description '典雅暖灰與舊銅細線介面（繁中/EN/日本語/한국어）：鏡頭疊圖、5 種區域、物理物件與開放標準檢視'
+    }
+    project_store = store '專案庫與 JSON v2 設定檔' {
+      #reused_v133
+      description 'v2 專案 JSON 儲存、1.3.3 舊配方匯入轉換與 undo 回復'
+    }
+
+    patchbay_dispatcher -[signal_flow]-> midi_out '送出 MIDI 封包群組'
+    patchbay_dispatcher -[signal_flow]-> osc_out '送出 OSC 位址與參數'
+    patchbay_dispatcher -[signal_flow]-> audio_sidechain '觸發本地試聽聲響與 AU 側鏈'
+    stage_ui -[host_bridge]-> project_store '讀寫與驗證專案 JSON'
+  }
+
+  // 原生宿主封裝
+  macos_app = native_host 'Motion Sequence 2.0.app (macOS Native)' {
+    #reused_v133
+    description 'WKWebView + App.mm + Bridge.h + Tracking.h，整合本機相機、CoreMIDI 雙向與 UDP OSC 雙向'
+  }
+
+  // 跨層主連線（建構雙層雙路與物理閉環）
+  external_devices -[external_io]-> input_layer.cam_vision '攝影機影像串流'
+  external_devices -[external_io]-> input_layer.cam_mediapipe '瀏覽器 getUserMedia'
+  external_devices -[external_io]-> input_layer.midi_in '外部硬體 MIDI'
+  external_devices -[external_io]-> input_layer.osc_in 'TouchOSC / OpenOSC UDP'
+
+  input_layer.signal_bus -[signal_flow]-> layer1.direct_patch '手勢與外部訊號直入 Path A'
+  input_layer.signal_bus -[signal_flow]-> layer1.zone_engine '手部點位進入區域幾何判定'
+  input_layer.signal_bus -[signal_flow]-> layer1.expr_engine '訊號字典進入安全公式求值'
+  input_layer.signal_bus -[signal_flow]-> layer2.obj_ball '指尖捏合抓取與繞指公轉約束'
+  input_layer.signal_bus -[signal_flow]-> layer2.obj_paddle '雙手掌位置/傾角綁定擋板'
+  input_layer.signal_bus -[signal_flow]-> layer2.obj_string_arrow '捏合拉弦蓄力與撥弦'
+
+  layer1.combinator_gate -[control_gate]-> layer2.physics_world '規則動作觸發發射箭/施力/重設'
+  layer1.parallel_seq -[control_gate]-> output_layer.patchbay_dispatcher '序列步驟/完成/分支動作'
+  layer1.combinator_gate -[control_gate]-> output_layer.patchbay_dispatcher '組合鍵與 Gate 切換動作'
+  layer1.direct_patch -[signal_flow]-> output_layer.patchbay_dispatcher '連續 CC / PitchBend / OSC 串流'
+
+  layer2.telemetry_loop -[physics_feedback]-> input_layer.signal_bus 'obj.* 回寫 Bus 供 Path A 輸出'
+  layer2.telemetry_loop -[physics_feedback]-> layer1.zone_engine '物件座標進入區域二次碰撞判定'
+  layer2.telemetry_loop -[control_gate]-> output_layer.patchbay_dispatcher '碰撞與擊中即時事件'
+
+  output_layer.midi_out -[external_io]-> external_devices 'CoreMIDI 1.0/2.0 UMP 到 DAW'
+  output_layer.osc_out -[external_io]-> external_devices 'OSC 到場館系統 / TouchOSC'
+  output_layer.oscquery_server -[external_io]-> external_devices 'OSCQuery JSON 參數探索 (:19200)'
+  output_layer.midi_out -[external_io]-> output_layer.audio_sidechain 'CC 20 驅動 Motion Key Sidechain'
+
+  macos_app -[host_bridge]-> input_layer.cam_vision '內嵌 Vision 追蹤'
+  macos_app -[host_bridge]-> input_layer.midi_in '內嵌 CoreMIDI 1.0/2.0 In'
+  macos_app -[host_bridge]-> input_layer.osc_in '內嵌 UDP OSC In'
+  macos_app -[host_bridge]-> output_layer.stage_ui 'WKWebView 承載 web/'
+  macos_app -[host_bridge]-> output_layer.midi_out '內嵌 CoreMIDI 1.0/2.0 Out'
+  macos_app -[host_bridge]-> output_layer.osc_out '內嵌 UDP OSC Out'
+  macos_app -[host_bridge]-> output_layer.oscquery_server '內嵌 127.0.0.1 HTTP OSCQuery'
+  output_layer.stage_ui -[signal_flow]-> input_layer.sim_input '舞台滑鼠拖放與測試注入'
+  output_layer.stage_ui -[host_bridge]-> layer1 '即時編輯與視覺化區域/規則'
+  output_layer.stage_ui -[host_bridge]-> layer2 '即時視覺化物理物件與屬性編輯'
+}

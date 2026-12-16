@@ -1,0 +1,256 @@
+{
+  "v": 2,
+  "id": "standards-bridge",
+  "name": "開放標準橋接 · TUIO 2.0 / MIDI 2.0 / OSCQuery",
+  "subtitle": "TUIO 2.0 Pointers + Tokens + 32-bit MIDI 2.0 UMP + OSCQuery",
+  "description": "展示三項開放標準互通：TUIO 2.0 指標/實體物體觸發感應區與長方條、32-bit MIDI 2.0 UMP 高解析 CC 74 與 PitchBend 輸出，並即時發布至 OSCQuery (:19200) 參數樹。",
+  "defaultChannel": 1,
+  "bus": {
+    "minConfidence": 0.45,
+    "pinchEnter": 0.34,
+    "pinchExit": 0.58
+  },
+  "zones": [
+    {
+      "id": "zoneTuio",
+      "name": "TUIO 觸發圓區",
+      "shape": "circle",
+      "x": 0.3,
+      "y": 0.48,
+      "r": 0.14,
+      "targets": [
+        "anyTuio",
+        "L.pinch"
+      ],
+      "exitMargin": 0.08,
+      "color": "#67e8b8"
+    },
+    {
+      "id": "stripHighRes",
+      "name": "32-bit UMP 長方條",
+      "shape": "strip",
+      "x": 0.68,
+      "y": 0.72,
+      "w": 0.38,
+      "h": 0.14,
+      "axis": "horizontal",
+      "targets": [
+        "anyTuio",
+        "R.index"
+      ],
+      "exitMargin": 0.05,
+      "color": "#86a7bd"
+    }
+  ],
+  "rules": [
+    {
+      "id": "tuioGate",
+      "name": "TUIO / 左手開閘",
+      "type": "gate",
+      "stateKey": "tuioArm",
+      "when": "inZone('anyTuio', 'zoneTuio') || inZone('L.pinch', 'zoneTuio') || sig('midi.ch1.cc64') >= 0.5",
+      "dwellMs": 20,
+      "dropGraceMs": 20,
+      "releaseMs": 30,
+      "cooldownMs": 0,
+      "onEnter": [
+        {
+          "type": "audio_cue",
+          "cue": "gate_on"
+        },
+        {
+          "type": "osc_msg",
+          "address": "/motion/2/standards/arm",
+          "args": [
+            1
+          ]
+        }
+      ],
+      "onExit": [
+        {
+          "type": "audio_cue",
+          "cue": "gate_off"
+        },
+        {
+          "type": "osc_msg",
+          "address": "/motion/2/standards/arm",
+          "args": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tuioTrigger",
+      "name": "TUIO 長方條連招和弦",
+      "type": "combo",
+      "require": "state.tuioArm == 1",
+      "when": "inZone('anyTuio', 'stripHighRes') || inZone('R.index', 'stripHighRes')",
+      "dwellMs": 40,
+      "dropGraceMs": 30,
+      "releaseMs": 50,
+      "cooldownMs": 350,
+      "actions": [
+        {
+          "type": "midi_note",
+          "channel": 1,
+          "note": 60,
+          "chord": [
+            64,
+            67,
+            71
+          ],
+          "velocity": 108,
+          "durationMs": 320
+        },
+        {
+          "type": "osc_msg",
+          "address": "/motion/2/standards/hit",
+          "args": [
+            1,
+            60
+          ]
+        },
+        {
+          "type": "audio_cue",
+          "cue": "glass",
+          "voice": "glass",
+          "note": 60,
+          "chord": [
+            64,
+            67,
+            71
+          ],
+          "velocity": 108,
+          "durationMs": 320
+        }
+      ]
+    }
+  ],
+  "sequences": [],
+  "physics": {
+    "world": {
+      "gravity": 0.45,
+      "gravityExpr": null,
+      "airDrag": 0.04,
+      "wallRestitution": 0.9,
+      "bounds": {
+        "x0": 0.04,
+        "y0": 0.06,
+        "x1": 0.96,
+        "y1": 0.94
+      }
+    },
+    "objects": [
+      {
+        "id": "ballStd",
+        "type": "ball",
+        "name": "UMP 32-bit 物理球",
+        "x": 0.56,
+        "y": 0.34,
+        "z": 0.5,
+        "vx": 0.24,
+        "vy": -0.1,
+        "vz": 0,
+        "radius": 0.034,
+        "mass": 1,
+        "restitution": 0.92,
+        "gravityScale": 1,
+        "interactMode": "grab_throw",
+        "bindHand": "any",
+        "grabDist": 0.15,
+        "color": "#67e8b8"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "r_ump_cc74",
+      "name": "32-bit MIDI 2.0 CC 74 濾波",
+      "enabled": true,
+      "source": "inZone('anyTuio', 'stripHighRes') ? zoneU('stripHighRes') : (inZone('R.index', 'stripHighRes') ? zoneU('R.index', 'stripHighRes') : sig('tuio.x'))",
+      "gate": "state.tuioArm == 1",
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "scurve",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 12,
+      "releaseMs": 15,
+      "target": {
+        "type": "midi_cc",
+        "channel": 1,
+        "cc": 74,
+        "bits": 32
+      }
+    },
+    {
+      "id": "r_ump_pb",
+      "name": "TUIO 壓力 → 32-bit PitchBend",
+      "enabled": true,
+      "source": "sig('tuio.press') > 0 ? clamp(sig('tuio.press'), 0, 1) : 0.5",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 10,
+      "releaseMs": 10,
+      "target": {
+        "type": "midi_pb",
+        "channel": 1
+      }
+    },
+    {
+      "id": "r_ball_ump_cc1",
+      "name": "物理球速率 → 32-bit CC 1",
+      "enabled": true,
+      "source": "clamp(obj.ballStd.speed / 1.6, 0, 1)",
+      "gate": null,
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0.01,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 10,
+      "releaseMs": 25,
+      "target": {
+        "type": "midi_cc",
+        "channel": 1,
+        "cc": 1,
+        "bits": 32
+      }
+    },
+    {
+      "id": "r_standards_osc",
+      "name": "物理球高度 → OSC",
+      "enabled": true,
+      "source": "obj.ballStd.y",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 12,
+      "releaseMs": 12,
+      "target": {
+        "type": "osc",
+        "address": "/motion/2/standards/ballY"
+      }
+    }
+  ]
+}

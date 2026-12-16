@@ -1,0 +1,130 @@
+{
+  "v": 2,
+  "id": "bow-string-arrow",
+  "name": "拉弓射箭多邊形靶場",
+  "subtitle": "Bow, String & Polygon Target",
+  "description": "範例 04：右手捏合拉開左側古銅弓弦（bowString）累積張力，即時輸出 MIDI CC 11 表情；放開手指後弓弦餘韻振動傳至 OSC /motion/2/string/vibration，並沿反方向射出鳴鏑飛箭（arrow1）飛越舞台命中右側五邊形目標區（zoneTarget），觸發 D 大調和弦與 OSC。",
+  "defaultChannel": 1,
+  "bus": {
+    "minConfidence": 0.45,
+    "pinchEnter": 0.34,
+    "pinchExit": 0.58
+  },
+  "zones": [
+    {
+      "id": "zoneTarget",
+      "name": "右側多邊形目標區",
+      "shape": "polygon",
+      "points": [
+        [0.75, 0.25],
+        [0.93, 0.35],
+        [0.93, 0.65],
+        [0.75, 0.75],
+        [0.69, 0.5]
+      ],
+      "targets": ["obj:arrow1"],
+      "exitMargin": 0.05,
+      "color": "#c97a63"
+    }
+  ],
+  "rules": [
+    {
+      "id": "targetHit",
+      "name": "箭矢命中多邊形目標區",
+      "type": "combo",
+      "when": "inZone('obj:arrow1','zoneTarget')",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 100,
+      "cooldownMs": 350,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 62, "chord": [66, 69, 74], "velocity": 118, "durationMs": 480 },
+        { "type": "osc_msg", "address": "/motion/2/arrow/hit", "args": [1, 62] },
+        { "type": "audio_cue", "cue": "glass", "voice": "glass", "note": 62, "chord": [66, 69, 74], "velocity": 118, "durationMs": 480 }
+      ]
+    }
+  ],
+  "sequences": [],
+  "physics": {
+    "world": {
+      "gravity": 0.4,
+      "gravityExpr": null,
+      "airDrag": 0.02,
+      "wallRestitution": 0.72,
+      "bounds": { "x0": 0.03, "y0": 0.05, "x1": 0.97, "y1": 0.95 }
+    },
+    "objects": [
+      {
+        "id": "bowString",
+        "type": "string",
+        "name": "古銅弓弦",
+        "ax": 0.24,
+        "ay": 0.3,
+        "bx": 0.24,
+        "by": 0.7,
+        "bindA": null,
+        "bindB": null,
+        "bindHand": "R",
+        "grabDist": 0.18,
+        "maxPull": 0.22,
+        "launchSpeed": 2.6,
+        "spawnArrowId": "arrow1",
+        "color": "#d4b47c"
+      },
+      {
+        "id": "arrow1",
+        "type": "arrow",
+        "name": "鳴鏑飛箭",
+        "x": 0.24,
+        "y": 0.5,
+        "vx": 0,
+        "vy": 0,
+        "angle": 0,
+        "length": 0.07,
+        "gravityScale": 0.35,
+        "active": false,
+        "stickOnHit": true,
+        "ttlMs": 4500,
+        "color": "#e8d7b4"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "r_bow_tension",
+      "name": "弓弦張力 → CC 11 表情",
+      "enabled": true,
+      "source": "obj.bowString.tension",
+      "gate": null,
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 10,
+      "releaseMs": 25,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 11, "bits": 7 }
+    },
+    {
+      "id": "r_bow_vib",
+      "name": "弦振動餘韻 → OSC",
+      "enabled": true,
+      "source": "obj.bowString.vibration",
+      "gate": null,
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0.01,
+      "curve": "log",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 8,
+      "releaseMs": 60,
+      "target": { "type": "osc", "address": "/motion/2/string/vibration" }
+    }
+  ]
+}

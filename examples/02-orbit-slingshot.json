@@ -1,0 +1,168 @@
+{
+  "v": 2,
+  "id": "orbit-slingshot",
+  "name": "繞指公轉彈弓發射",
+  "subtitle": "Orbit Slingshot Physics",
+  "description": "範例 02：任一手捏合靠近彈力球（ball1）捕獲後，球體鎖定於繞指尖視覺正圓軌道持續加速；放開捏合瞬間沿當前精確切線射出。撞牆觸發音符 MIDI 67，飛入右側共鳴落區（zoneSlingshot）觸發 MIDI 72；球速與空間 XY 連續輸出至 CC 1、CC 10 與 OSC。",
+  "defaultChannel": 1,
+  "bus": {
+    "minConfidence": 0.45,
+    "pinchEnter": 0.34,
+    "pinchExit": 0.58
+  },
+  "zones": [
+    {
+      "id": "zoneSlingshot",
+      "name": "右側共鳴落區",
+      "shape": "rect",
+      "x": 0.88,
+      "y": 0.5,
+      "w": 0.16,
+      "h": 0.84,
+      "rotate": 0,
+      "targets": ["obj:ball1"],
+      "exitMargin": 0.05,
+      "color": "#7fa88d"
+    }
+  ],
+  "rules": [
+    {
+      "id": "ballWallHit",
+      "name": "彈力球撞牆擊發",
+      "type": "combo",
+      "when": "obj.ball1.impact > 0.10",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 30,
+      "cooldownMs": 90,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 67, "velocity": 102, "durationMs": 180 },
+        { "type": "osc_msg", "address": "/motion/2/ball/impact", "args": [1] },
+        { "type": "audio_cue", "cue": "glass", "voice": "glass", "note": 67, "velocity": 102, "durationMs": 180 }
+      ]
+    },
+    {
+      "id": "slingshotZoneHit",
+      "name": "彈力球進入右側共鳴區",
+      "type": "combo",
+      "when": "inZone('obj:ball1','zoneSlingshot')",
+      "dwellMs": 0,
+      "dropGraceMs": 0,
+      "releaseMs": 40,
+      "cooldownMs": 280,
+      "actions": [
+        { "type": "midi_note", "channel": 1, "note": 72, "velocity": 96, "durationMs": 220 },
+        { "type": "osc_msg", "address": "/motion/2/ball/zoneHit", "args": [1] },
+        { "type": "audio_cue", "cue": "reed", "voice": "reed", "note": 72, "velocity": 96, "durationMs": 220 }
+      ]
+    }
+  ],
+  "sequences": [],
+  "physics": {
+    "world": {
+      "gravity": 0.35,
+      "gravityExpr": null,
+      "airDrag": 0.04,
+      "wallRestitution": 0.92,
+      "bounds": { "x0": 0.03, "y0": 0.05, "x1": 0.97, "y1": 0.95 }
+    },
+    "objects": [
+      {
+        "id": "ball1",
+        "type": "ball",
+        "name": "星軌彈力球",
+        "x": 0.3,
+        "y": 0.5,
+        "z": 0.5,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "radius": 0.038,
+        "mass": 1,
+        "restitution": 0.92,
+        "gravityScale": 0.35,
+        "interactMode": "orbit_launch",
+        "bindHand": "any",
+        "orbitRadius": 0.085,
+        "orbitAccel": 7.5,
+        "maxOmega": 15,
+        "grabDist": 0.16,
+        "color": "#d4b47c"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "r_orbit_speed",
+      "name": "球速 → CC 1 動能",
+      "enabled": true,
+      "source": "obj.ball1.speed",
+      "gate": null,
+      "whenGatedOff": "zero",
+      "inMin": 0,
+      "inMax": 1.8,
+      "deadzone": 0.01,
+      "curve": "exp",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 10,
+      "releaseMs": 45,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 1, "bits": 7 }
+    },
+    {
+      "id": "r_orbit_x",
+      "name": "球 X → CC 10 聲像",
+      "enabled": true,
+      "source": "obj.ball1.x",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0.03,
+      "inMax": 0.97,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 14,
+      "releaseMs": 14,
+      "target": { "type": "midi_cc", "channel": 1, "cc": 10, "bits": 7 }
+    },
+    {
+      "id": "r_orbit_osc_x",
+      "name": "球 X → OSC 空間水平",
+      "enabled": true,
+      "source": "obj.ball1.x",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 12,
+      "releaseMs": 12,
+      "target": { "type": "osc", "address": "/motion/2/ball/x" }
+    },
+    {
+      "id": "r_orbit_osc_y",
+      "name": "球 Y → OSC 空間高度",
+      "enabled": true,
+      "source": "1 - obj.ball1.y",
+      "gate": null,
+      "whenGatedOff": "hold",
+      "inMin": 0,
+      "inMax": 1,
+      "deadzone": 0,
+      "curve": "linear",
+      "invert": false,
+      "outMin": 0,
+      "outMax": 1,
+      "attackMs": 12,
+      "releaseMs": 12,
+      "target": { "type": "osc", "address": "/motion/2/ball/y" }
+    }
+  ]
+}
