@@ -20,6 +20,17 @@ No technical background needed—think of Motion Sequence 2.0 as two simple laye
 
 ---
 
+## Download Ready-to-Use App & DAW Plugins (v2.0.0)
+
+- Download **`Motion-Sequence-2.0.0-macOS-arm64.zip`** from **[GitHub Releases](https://github.com/stereosurfer/motion-sequence/releases/latest)** (Apple Silicon M1–M5; bundles `Motion Sequence.app`, AU/CLAP DAW plugins, `Install-Plugins.command`, and the REAPER starter project).
+- Open-source builds are ad-hoc signed without paid Apple notarization. After unzipping in Terminal once, clear macOS quarantine:
+  ```sh
+  xattr -cr "Motion Sequence.app"
+  ```
+  Then double-click `Install-Plugins.command` to install the DAW plugins into `~/Library/Audio/Plug-Ins/` (on Intel Macs or custom builds, run `make build` from the repo root).
+
+---
+
 ## 2. Zero Hardware Needed: Try in 60 Seconds
 
 Launch **Motion Sequence.app** on your Mac (or open the browser workbench):
@@ -42,13 +53,13 @@ Launch **Motion Sequence.app** on your Mac (or open the browser workbench):
 
 ## 3. Walkthrough of the 5 Demo Videos
 
-| Video | Preset | What to Watch |
+| Video & Animated Preview | Preset | What to Watch |
 |---|---|---|
-| [01-bimanual-gate-combo.mp4](../media/01-bimanual-gate-combo.mp4) | **Gate Combo** | Left hand pinches Zone A (`armA:ON` turns green), right hand sweeps CC 74 in the strip and triggers a 4-note chord in Zone B; releasing the left hand drops CC immediately to zero. |
-| [02-orbit-slingshot.mp4](../media/02-orbit-slingshot.mp4) | **Orbit Sling** | Pinching spins an elastic ball around your fingertip; releasing launches it tangentially so wall bounces and zone entries drive notes, pan, and modulation. |
-| [03-palm-pingpong.mp4](../media/03-palm-pingpong.mp4) | **Palm Pong** | Left and right palms act as tilting ping-pong paddles—every bounce sends ball X/Y position and speed out to stereo pan, filter brightness, and drum/synth hits. |
-| [04-bow-arrow-and-multi-io.mp4](../media/04-bow-arrow-and-multi-io.mp4) | **Bow & Arrow + Hybrid I/O** | Draws the bronze bowstring and fires arrows into the pentagon target zone, then switches to **Hybrid I/O** to toggle a virtual CC 64 pedal and drag an OSC XY Pad that moves a zone live on stage. |
-| [05-standards-and-4lang-ui.mp4](../media/05-standards-and-4lang-ui.mp4) | **Standards + 4-Language UI** | Switches live across **繁中 / EN / 日本語 / 한국어**, injects TUIO 2.0 pointers/tokens and 32-bit MIDI 2.0 UMP in the **Multi-I/O** tab, and refreshes the live OSCQuery (`:19200`) tree. |
+| [![01-bimanual-gate-combo](../media/01-bimanual-gate-combo.gif)](../media/01-bimanual-gate-combo.mp4)<br>[Local MP4](../media/01-bimanual-gate-combo.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/01-bimanual-gate-combo.mp4) | **Gate Combo** | Left hand pinches Zone A (`armA:ON` turns green), right hand sweeps CC 74 in the strip and triggers a 4-note chord in Zone B; releasing the left hand drops CC immediately to zero. |
+| [![02-orbit-slingshot](../media/02-orbit-slingshot.gif)](../media/02-orbit-slingshot.mp4)<br>[Local MP4](../media/02-orbit-slingshot.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/02-orbit-slingshot.mp4) | **Orbit Sling** | Pinching spins an elastic ball around your fingertip; releasing launches it tangentially so wall bounces and zone entries drive notes, pan, and modulation. |
+| [![03-palm-pingpong](../media/03-palm-pingpong.gif)](../media/03-palm-pingpong.mp4)<br>[Local MP4](../media/03-palm-pingpong.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/03-palm-pingpong.mp4) | **Palm Pong** | Left and right palms act as tilting ping-pong paddles—every bounce sends ball X/Y position and speed out to stereo pan, filter brightness, and drum/synth hits. |
+| [![04-bow-arrow-and-multi-io](../media/04-bow-arrow-and-multi-io.gif)](../media/04-bow-arrow-and-multi-io.mp4)<br>[Local MP4](../media/04-bow-arrow-and-multi-io.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/04-bow-arrow-and-multi-io.mp4) | **Bow & Arrow + Hybrid I/O** | Draws the bronze bowstring and fires arrows into the pentagon target zone, then switches to **Hybrid I/O** to toggle a virtual CC 64 pedal and drag an OSC XY Pad that moves a zone live on stage. |
+| [![05-standards-and-4lang-ui](../media/05-standards-and-4lang-ui.gif)](../media/05-standards-and-4lang-ui.mp4)<br>[Local MP4](../media/05-standards-and-4lang-ui.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/05-standards-and-4lang-ui.mp4) | **Standards + 4-Language UI** | Switches live across **繁中 / EN / 日本語 / 한국어**, injects TUIO 2.0 pointers/tokens and 32-bit MIDI 2.0 UMP in the **Multi-I/O** tab, and refreshes the live OSCQuery (`:19200`) tree. |
 
 ---
 

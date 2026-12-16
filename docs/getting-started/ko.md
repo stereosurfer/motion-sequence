@@ -20,6 +20,17 @@
 
 ---
 
+## 바로 실행 가능한 Mac 앱 및 DAW 플러그인 다운로드 (v2.0.0)
+
+- **[GitHub Releases 최신 릴리스 페이지](https://github.com/stereosurfer/motion-sequence/releases/latest)**에서 **`Motion-Sequence-2.0.0-macOS-arm64.zip`**(Apple Silicon M1–M5용)을 다운로드하세요(`Motion Sequence.app`, AU/CLAP DAW 플러그인, `Install-Plugins.command`, REAPER 스타터 프로젝트 포함).
+- 오픈소스 ad-hoc 서명 빌드이므로 압축 해제 후 처음 한 번만 터미널에서 격리 속성을 해제해 주세요:
+  ```sh
+  xattr -cr "Motion Sequence.app"
+  ```
+  이후 `Install-Plugins.command`를 더블클릭하면 DAW 플러그인이 `~/Library/Audio/Plug-Ins/`에 자동 설치됩니다(Intel Mac이나 직접 빌드는 저장소 루트에서 `make build` 실행).
+
+---
+
 ## 2. 장비 없이 60초 만에 체험하기
 
 Mac에서 **Motion Sequence.app**(또는 브라우저 작업대)을 연 뒤:
@@ -42,13 +53,13 @@ Mac에서 **Motion Sequence.app**(또는 브라우저 작업대)을 연 뒤:
 
 ## 3. 데모 영상 5편 살펴보기
 
-| 영상 | 프리셋 | 핵심 포인트 |
+| 영상 (움짤 미리보기 & HD 다운로드) | 프리셋 | 핵심 포인트 |
 |---|---|---|
-| [01-bimanual-gate-combo.mp4](../media/01-bimanual-gate-combo.mp4) | **양손 게이트** | 왼손이 영역 A에서 핀치하면 왼쪽 위 `armA:ON`이 점등되고, 오른손이 스트립에서 CC 74를 조절하다 영역 B로 진입하면 4화음을 트리거합니다. 왼손을 놓으면 즉시 0으로 복귀합니다. |
-| [02-orbit-slingshot.mp4](../media/02-orbit-slingshot.mp4) | **궤도 슬링** | 핀치하는 동안 손끝 주위를 공전하며 가속하던 탄성 볼을 놓는 순간 접선 방향으로 발사하여 벽 충돌과 우측 공명 영역 진입 시 노트를 발생시킵니다. |
-| [03-palm-pingpong.mp4](../media/03-palm-pingpong.mp4) | **손바닥 핑퐁** | 양손바닥이 기울어지는 패들이 되어 공을 주고받으며, 공의 X/Y 위치와 속도가 패닝·밝기·타격음과 실시간으로 연동됩니다. |
-| [04-bow-arrow-and-multi-io.mp4](../media/04-bow-arrow-and-multi-io.mp4) | **활과 화살 + 하이브리드 I/O** | 청동 활시위를 당겨 화살을 오각형 타깃에 맞힌 뒤, **다중 I/O** 탭에서 CC 64 페달과 가상 OSC XY 패드를 조작해 무대 영역이 실시간으로 이동하는 모습을 확인합니다. |
-| [05-standards-and-4lang-ui.mp4](../media/05-standards-and-4lang-ui.mp4) | **개방형 표준 + 4개국어 UI** | **繁中 / EN / 日本語 / 한국어** 실시간 언어 전환, **다중 I/O**에서의 TUIO 2.0 포인터 및 32-bit MIDI 2.0 UMP 테스트 주입, OSCQuery(`:19200`) 트리 갱신을 보여줍니다. |
+| [![01-bimanual-gate-combo](../media/01-bimanual-gate-combo.gif)](../media/01-bimanual-gate-combo.mp4)<br>[로컬 MP4](../media/01-bimanual-gate-combo.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/01-bimanual-gate-combo.mp4) | **양손 게이트** | 왼손이 영역 A에서 핀치하면 왼쪽 위 `armA:ON`이 점등되고, 오른손이 스트립에서 CC 74를 조절하다 영역 B로 진입하면 4화음을 트리거합니다. 왼손을 놓으면 즉시 0으로 복귀합니다. |
+| [![02-orbit-slingshot](../media/02-orbit-slingshot.gif)](../media/02-orbit-slingshot.mp4)<br>[로컬 MP4](../media/02-orbit-slingshot.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/02-orbit-slingshot.mp4) | **궤도 슬링** | 핀치하는 동안 손끝 주위를 공전하며 가속하던 탄성 볼을 놓는 순간 접선 방향으로 발사하여 벽 충돌과 우측 공명 영역 진입 시 노트를 발생시킵니다. |
+| [![03-palm-pingpong](../media/03-palm-pingpong.gif)](../media/03-palm-pingpong.mp4)<br>[로컬 MP4](../media/03-palm-pingpong.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/03-palm-pingpong.mp4) | **손바닥 핑퐁** | 양손바닥이 기울어지는 패들이 되어 공을 주고받으며, 공의 X/Y 위치와 속도가 패닝·밝기·타격음과 실시간으로 연동됩니다. |
+| [![04-bow-arrow-and-multi-io](../media/04-bow-arrow-and-multi-io.gif)](../media/04-bow-arrow-and-multi-io.mp4)<br>[로컬 MP4](../media/04-bow-arrow-and-multi-io.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/04-bow-arrow-and-multi-io.mp4) | **활과 화살 + 하이브리드 I/O** | 청동 활시위를 당겨 화살을 오각형 타깃에 맞힌 뒤, **다중 I/O** 탭에서 CC 64 페달과 가상 OSC XY 패드를 조작해 무대 영역이 실시간으로 이동하는 모습을 확인합니다. |
+| [![05-standards-and-4lang-ui](../media/05-standards-and-4lang-ui.gif)](../media/05-standards-and-4lang-ui.mp4)<br>[로컬 MP4](../media/05-standards-and-4lang-ui.mp4) · [GitHub HD MP4](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/05-standards-and-4lang-ui.mp4) | **개방형 표준 + 4개국어 UI** | **繁中 / EN / 日本語 / 한국어** 실시간 언어 전환, **다중 I/O**에서의 TUIO 2.0 포인터 및 32-bit MIDI 2.0 UMP 테스트 주입, OSCQuery(`:19200`) 트리 갱신을 보여줍니다. |
 
 ---
 

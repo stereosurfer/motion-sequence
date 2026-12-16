@@ -20,6 +20,17 @@
 
 ---
 
+## 下載即用 Mac 應用程式與 DAW 外掛（v2.0.0）
+
+- 前往 **[GitHub Releases 最新版本頁面](https://github.com/stereosurfer/motion-sequence/releases/latest)** 下載 **`Motion-Sequence-2.0.0-macOS-arm64.zip`**（Apple Silicon M1–M5 適用；內含 `Motion Sequence.app`、AU/CLAP DAW 外掛、一鍵安裝外掛腳本 `Install-Plugins.command` 與 REAPER 範本）。
+- 由於開源程式採免費 ad-hoc 簽章未付費公證，初次從瀏覽器解壓後請開啟終端機執行一次：
+  ```sh
+  xattr -cr "Motion Sequence.app"
+  ```
+  再雙擊 `Install-Plugins.command` 即可自動將 DAW 外掛裝進 `~/Library/Audio/Plug-Ins/`（Intel Mac 或想自行編譯請回專案首頁跑 `make build`）。
+
+---
+
 ## 2. 免外接硬體！60 秒直接試玩
 
 打開 Mac 版 **Motion Sequence.app**（或在瀏覽器打開工作台）：
@@ -42,13 +53,13 @@
 
 ## 3. 五支功能示範影片帶看
 
-| 影片 | 對應預設 | 畫面重點看什麼 |
+| 影片（含動圖預覽與 HD 下載） | 對應預設 | 畫面重點看什麼 |
 |---|---|---|
-| [01-bimanual-gate-combo.mp4](../media/01-bimanual-gate-combo.mp4) | **雙手開閘** | 左手進圓區 A 捏合讓左上 `armA:ON` 亮綠燈，右手在長方條內上推連續改變 CC 74，進入右上區 B 觸發四音和弦；左手一放開，控制立刻歸零。 |
-| [02-orbit-slingshot.mp4](../media/02-orbit-slingshot.mp4) | **公轉彈弓** | 指尖捏合讓彈力球繞指旋轉加速，鬆手後球沿切線方向射出，撞擊四面牆與右側共鳴區時觸發音符與空間位置變化。 |
-| [03-palm-pingpong.mp4](../media/03-palm-pingpong.mp4) | **掌心乒乓** | 左右手掌化身傾斜擋板互相擊球，球每次反彈的水平／垂直位置與速度直接控制聲像左右與音色明暗。 |
-| [04-bow-arrow-and-multi-io.mp4](../media/04-bow-arrow-and-multi-io.mp4) | **弦與箭 ＋ 混合 I/O** | 先示範拉動古銅弓弦 Accumulate 張力、放開射出飛箭命中右側五邊形目標區；接著示範外接踏板（CC 64）與 TouchOSC XY Pad 讓感應區在螢幕上即時移動。 |
-| [05-standards-and-4lang-ui.mp4](../media/05-standards-and-4lang-ui.mp4) | **開放標準 ＋ 四語切換** | 示範切換 **繁中 / English / 日本語 / 한국어** 介面，並在 **`多源 I/O`** 分頁即時注入 TUIO 2.0 指標與 32-bit MIDI 2.0 UMP，同時查看 OSCQuery (`:19200`) 參數樹。 |
+| [![01-bimanual-gate-combo](../media/01-bimanual-gate-combo.gif)](../media/01-bimanual-gate-combo.mp4)<br>[本地 MP4](../media/01-bimanual-gate-combo.mp4) · [GitHub HD 下載](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/01-bimanual-gate-combo.mp4) | **雙手開閘** | 左手進圓區 A 捏合讓左上 `armA:ON` 亮綠燈，右手在長方條內上推連續改變 CC 74，進入右上區 B 觸發四音和弦；左手一放開，控制立刻歸零。 |
+| [![02-orbit-slingshot](../media/02-orbit-slingshot.gif)](../media/02-orbit-slingshot.mp4)<br>[本地 MP4](../media/02-orbit-slingshot.mp4) · [GitHub HD 下載](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/02-orbit-slingshot.mp4) | **公轉彈弓** | 指尖捏合讓彈力球繞指旋轉加速，鬆手後球沿切線方向射出，撞擊四面牆與右側共鳴區時觸發音符與空間位置變化。 |
+| [![03-palm-pingpong](../media/03-palm-pingpong.gif)](../media/03-palm-pingpong.mp4)<br>[本地 MP4](../media/03-palm-pingpong.mp4) · [GitHub HD 下載](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/03-palm-pingpong.mp4) | **掌心乒乓** | 左右手掌化身傾斜擋板互相擊球，球每次反彈的水平／垂直位置與速度直接控制聲像左右與音色明暗。 |
+| [![04-bow-arrow-and-multi-io](../media/04-bow-arrow-and-multi-io.gif)](../media/04-bow-arrow-and-multi-io.mp4)<br>[本地 MP4](../media/04-bow-arrow-and-multi-io.mp4) · [GitHub HD 下載](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/04-bow-arrow-and-multi-io.mp4) | **弦與箭 ＋ 混合 I/O** | 先示範拉動古銅弓弦 Accumulate 張力、放開射出飛箭命中右側五邊形目標區；接著示範外接踏板（CC 64）與 TouchOSC XY Pad 讓感應區在螢幕上即時移動。 |
+| [![05-standards-and-4lang-ui](../media/05-standards-and-4lang-ui.gif)](../media/05-standards-and-4lang-ui.mp4)<br>[本地 MP4](../media/05-standards-and-4lang-ui.mp4) · [GitHub HD 下載](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/05-standards-and-4lang-ui.mp4) | **開放標準 ＋ 四語切換** | 示範切換 **繁中 / English / 日本語 / 한국어** 介面，並在 **`多源 I/O`** 分頁即時注入 TUIO 2.0 指標與 32-bit MIDI 2.0 UMP，同時查看 OSCQuery (`:19200`) 參數樹。 |
 
 ---
 

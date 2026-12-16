@@ -1,0 +1,41 @@
+# Motion Sequence 2.0
+
+> Open-source dual-layer interactive gesture and 2D physics control platform for performing artists, installation designers, and electronic musicians, with native macOS app, AU MIDI FX (`aumi`), CLAP 1.2, AU Instrument (`aumu`), OSC 1.0, OSCQuery (`:19200`), TUIO 2.0/1.1, and MIDI 2.0 UMP support.
+
+## Entrypoints & Downloads
+- [README](README.md): Overview, pre-built macOS downloads, animated GIF demos, 3-minute DAW setup, and architecture reference.
+- [AI Agent Guide](AGENTS.md): Commands, v2.0 JSON preset skeleton, `validateProject()` command, Signal Bus dictionary, AST expressions, and live OSCQuery/UDP endpoints.
+- [GitHub Releases](https://github.com/stereosurfer/motion-sequence/releases/latest): Pre-built `Motion-Sequence-2.0.0-macOS-arm64.zip`, `Motion-Sequence-2.0.0-Plugins-macOS-arm64.zip`, `Install-Plugins.command`, and 1280x720 MP4 tutorial videos.
+
+## Beginner Guides (4 Languages)
+- [Beginner Guide (English)](docs/getting-started/en.md)
+- [新手指南（繁體中文）](docs/getting-started/zh-TW.md)
+- [初心者ガイド（日本語）](docs/getting-started/ja.md)
+- [입문 가이드（한국어）](docs/getting-started/ko.md)
+
+## Technical Specification & Contracts
+- [Technical Specification v2.0](docs/SPEC-v2.0.md): Complete 6-stage runtime pipeline, Signal Bus schemas, AST expression sandbox, zone geometry, physics model, and native I/O protocols.
+- [Performer & DAW Manual v2.0](docs/GUIDE-v2.0.md): In-depth performer workflows, calibration, Logic/REAPER/GarageBand wiring, and custom formulas.
+- [Module Contracts](engine/CONTRACTS.md): Zero-dependency UMD interfaces across `engine/*.js`.
+- [LikeC4 Architecture Model](model/views.c4): C4 views (`system_overview`, `input_signal_bus`, `layer1_dual_path`, `layer2_physics_loop`, `runtime_deployment`).
+
+## Engine & Native Code
+- [Signal Bus](engine/signal-bus.js): Hand tracking anti-swap chirality + kinematic matcher, MIDI/OSC/TUIO ingestion.
+- [Open Standards](engine/standards.js): MIDI 2.0 UMP packet codecs, TUIO 2.0/1.1 tracker, OSCQuery schema builder.
+- [Safe AST Expressions](engine/expr.js): Zero-`eval` infix and prefix expression compiler/validator.
+- [Zones & Logic](engine/zones.js): 5 screen shapes (`circle`, `ellipse`, `rect`, `strip`, `polygon`) and `gate`/`latch`/`combo`/sequence engines (`engine/logic.js`).
+- [Stage Physics](engine/physics.js): Sub-stepped `ball`, `paddle`, `string`, `arrow` simulation (`engine/runtime.js` orchestrator).
+- [Patchbay](engine/patchbay.js): Direct modulation curves, conflict checks, Note On/Off tracking, panic flush.
+- [macOS Host & Plugins](mac/App.mm): Native `WKWebView` app, CoreMIDI/OSC/OSCQuery bridge (`mac/Bridge.h`), Vision tracking (`mac/Tracking.h`), AU MIDI FX (`mac/MidiFX.mm`), CLAP 1.2 (`mac/MidiFXClap.mm`), AU Key (`mac/Key.mm`).
+
+## Examples & Test Senders
+- [Examples Overview](examples/README.md)
+- [01 Bimanual Gate Combo](examples/01-bimanual-gate-combo.json)
+- [02 Orbit Slingshot](examples/02-orbit-slingshot.json)
+- [03 Palm Ping-Pong](examples/03-palm-pingpong.json)
+- [04 Bowstring & Arrow](examples/04-bow-string-arrow.json)
+- [05 Hybrid MIDI & TouchOSC](examples/05-hybrid-midi-osc.json)
+- [06 TUIO 2.0 / MIDI 2.0 UMP / OSCQuery](examples/06-standards-tuio-midi2-oscquery.json)
+- [REAPER Starter Project](examples/reaper-motion-starter.rpp)
+- [OSC Loopback Sender](examples/send_osc_demo.py)
+- [TUIO Loopback Sender](examples/send_tuio_demo.py)

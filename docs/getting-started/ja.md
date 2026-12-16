@@ -20,6 +20,17 @@
 
 ---
 
+## すぐ使える Mac アプリ＆ DAW プラグインをダウンロード（v2.0.0）
+
+- **[GitHub Releases 最新版ページ](https://github.com/stereosurfer/motion-sequence/releases/latest)** から **`Motion-Sequence-2.0.0-macOS-arm64.zip`**（Apple Silicon M1〜M5 対応）をダウンロードできます（`Motion Sequence.app`、AU/CLAP プラグイン、`Install-Plugins.command`、REAPER サンプル同梱）。
+- オープンソース版は ad-hoc 署名のため、ブラウザで展開したあと初回だけターミナルで検疫属性を解除してください：
+  ```sh
+  xattr -cr "Motion Sequence.app"
+  ```
+  続いて `Install-Plugins.command` をダブルクリックすると `~/Library/Audio/Plug-Ins/` へ自動インストールされます（Intel Mac やソースからのビルドはルートで `make build` を実行してください）。
+
+---
+
 ## 2. 機材ゼロで 60 秒トライアル
 
 Mac 版 **Motion Sequence.app**（またはブラウザ版）を起動したら：
@@ -42,13 +53,13 @@ Mac 版 **Motion Sequence.app**（またはブラウザ版）を起動したら�
 
 ## 3. 5 本のデモ動画ガイド
 
-| 動画 | プリセット | 見どころ |
+| 動画（GIF プレビュー＆ HD ダウンロード） | プリセット | 見どころ |
 |---|---|---|
-| [01-bimanual-gate-combo.mp4](../media/01-bimanual-gate-combo.mp4) | **両手ゲート** | 左手が領域 A でピンチすると左上の `armA:ON` が点灯。右手が帯フェーダーで CC 74 を動かし領域 B で 4 和音を発音し、左手を離すと即座に出力が 0 に戻ります。 |
-| [02-orbit-slingshot.mp4](../media/02-orbit-slingshot.mp4) | **軌道スリング** | ピンチ中に指先の周りを公転して加速した弾力ボールを、離した瞬間に接線方向へ発射。壁ヒットや右側領域への突入でノートとパン・変調を送ります。 |
-| [03-palm-pingpong.mp4](../media/03-palm-pingpong.mp4) | **パーム卓球** | 両手のひらが傾くパドルになりボールを打ち合います。ボールの X/Y 座標と速度が定位・明るさ・打撃音へ連動します。 |
-| [04-bow-arrow-and-multi-io.mp4](../media/04-bow-arrow-and-multi-io.mp4) | **弓と矢 ＋ 統合 I/O** | ブロンズ弓弦を引いて放ち五角形ターゲットへ命中させたあと、**統合 I/O** で CC 64 ペダルと仮想 OSC XY Pad を動かし、ステージ上の感応領域がリアルタイムに移動する様子を確認できます。 |
-| [05-standards-and-4lang-ui.mp4](../media/05-standards-and-4lang-ui.mp4) | **オープン標準 ＋ 4 言語 UI** | **繁中 / EN / 日本語 / 한국어** のライブ切り替え、**マルチ I/O** での TUIO 2.0 ポインタ＆32-bit MIDI 2.0 UMP テスト注入、OSCQuery（`:19200`）パラメータツリーの更新を実演します。 |
+| [![01-bimanual-gate-combo](../media/01-bimanual-gate-combo.gif)](../media/01-bimanual-gate-combo.mp4)<br>[ローカル MP4](../media/01-bimanual-gate-combo.mp4) · [GitHub HD 版](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/01-bimanual-gate-combo.mp4) | **両手ゲート** | 左手が領域 A でピンチすると左上の `armA:ON` が点灯。右手が帯フェーダーで CC 74 を動かし領域 B で 4 和音を発音し、左手を離すと即座に出力が 0 に戻ります。 |
+| [![02-orbit-slingshot](../media/02-orbit-slingshot.gif)](../media/02-orbit-slingshot.mp4)<br>[ローカル MP4](../media/02-orbit-slingshot.mp4) · [GitHub HD 版](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/02-orbit-slingshot.mp4) | **軌道スリング** | ピンチ中に指先の周りを公転して加速した弾力ボールを、離した瞬間に接線方向へ発射。壁ヒットや右側領域への突入でノートとパン・変調を送ります。 |
+| [![03-palm-pingpong](../media/03-palm-pingpong.gif)](../media/03-palm-pingpong.mp4)<br>[ローカル MP4](../media/03-palm-pingpong.mp4) · [GitHub HD 版](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/03-palm-pingpong.mp4) | **パーム卓球** | 両手のひらが傾くパドルになりボールを打ち合います。ボールの X/Y 座標と速度が定位・明るさ・打撃音へ連動します。 |
+| [![04-bow-arrow-and-multi-io](../media/04-bow-arrow-and-multi-io.gif)](../media/04-bow-arrow-and-multi-io.mp4)<br>[ローカル MP4](../media/04-bow-arrow-and-multi-io.mp4) · [GitHub HD 版](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/04-bow-arrow-and-multi-io.mp4) | **弓と矢 ＋ 統合 I/O** | ブロンズ弓弦を引いて放ち五角形ターゲットへ命中させたあと、**統合 I/O** で CC 64 ペダルと仮想 OSC XY Pad を動かし、ステージ上の感応領域がリアルタイムに移動する様子を確認できます。 |
+| [![05-standards-and-4lang-ui](../media/05-standards-and-4lang-ui.gif)](../media/05-standards-and-4lang-ui.mp4)<br>[ローカル MP4](../media/05-standards-and-4lang-ui.mp4) · [GitHub HD 版](https://github.com/stereosurfer/motion-sequence/releases/download/v2.0.0/05-standards-and-4lang-ui.mp4) | **オープン標準 ＋ 4 言語 UI** | **繁中 / EN / 日本語 / 한국어** のライブ切り替え、**マルチ I/O** での TUIO 2.0 ポインタ＆32-bit MIDI 2.0 UMP テスト注入、OSCQuery（`:19200`）パラメータツリーの更新を実演します。 |
 
 ---
 
